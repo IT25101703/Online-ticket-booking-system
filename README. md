@@ -1,0 +1,192 @@
+# 🎟️ Event Tickets Center
+
+A ticket marketplace web application built with **Spring Boot**, **Thymeleaf** and **MySQL**. Visitors can browse featured events (concerts, sports and more), book tickets and view or cancel their bookings. An admin panel provides full CRUD management of events.
+
+> Built as an Object-Oriented Programming (OOP) project, demonstrating inheritance, polymorphism, encapsulation, database persistence and file handling.
+
+---
+
+## ✨ Features
+
+**Public storefront**
+- Marketplace homepage with hero search bar and featured event cards
+- Event details page with tour dates and a "Get Tickets" booking modal
+- Book 1 to 4 tickets, with the total price calculated automatically
+- "My Tickets" page showing purchase history, with the option to cancel a booking
+
+**Admin panel** (`/events`)
+- Create, view, edit and delete events
+- Event list shown in a table (ID, name, date, price in LKR)
+
+**Other**
+- Sample data seeded automatically on first run
+- Every ticket purchase is logged as a receipt in a text file (`ticket_receipts.txt`)
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Language | Java 25 |
+| Framework | Spring Boot 4.0.5 (Spring MVC, Spring Data JPA) |
+| Templating | Thymeleaf |
+| Database | MySQL |
+| Frontend | Bootstrap 5.3, Bootstrap Icons |
+| Build tool | Maven |
+
+---
+
+## 🧱 OOP Concepts Used
+
+- **Inheritance**: `Event` extends the abstract `BookingEntity` (a `@MappedSuperclass`)
+- **Polymorphism**: the abstract `getDetails()` method is overridden in `Event`
+- **Encapsulation**: private fields with public getters and setters in all model classes
+- **Abstraction**: `BookingEntity` is an abstract class
+- **File handling**: `FileService` writes event logs and ticket receipts to text files
+- **Relationships**: `TicketOrder` has a `@ManyToOne` relationship with `Event`
+
+---
+
+## 📁 Project Structure
+
+```
+src/main/java/com/example/demo
+├── DemoApplication.java
+├── config
+│   └── DataSeeder.java            # Seeds sample events on first run
+├── controller
+│   ├── EventController.java       # Admin CRUD (/events)
+│   └── HomeController.java        # Storefront, booking, my tickets
+├── model
+│   ├── BookingEntity.java         # Abstract base entity
+│   ├── Event.java
+│   └── TicketOrder.java
+├── repository
+│   ├── EventRepository.java
+│   └── TicketOrderRepository.java
+└── service
+    └── FileService.java           # Text file logging
+
+src/main/resources
+├── application.properties
+└── templates
+    ├── index.html                 # Marketplace homepage
+    ├── book_event.html            # Event details and booking
+    ├── my_tickets.html            # Purchase history
+    ├── events.html                # Admin: event list
+    ├── create_event.html          # Admin: create event
+    └── edit_event.html            # Admin: edit event
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- JDK 25
+- Maven 3.9+ (or use the included Maven wrapper)
+- MySQL 8+
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/IT25101703/Online-ticket-booking-system.git
+cd <your-repo-name>
+```
+
+### 2. Create the database
+
+```sql
+CREATE DATABASE event_ticket_db;
+```
+
+### 3. Configure the database connection
+
+Edit `src/main/resources/application.properties`:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/event_ticket_db
+spring.datasource.username=root
+spring.datasource.password=your_password
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+```
+
+> ⚠️ Use your own MySQL credentials, and never commit real passwords to GitHub.
+
+### 4. Run the application
+
+```bash
+mvn spring-boot:run
+```
+
+Open **http://localhost:8080** in your browser. Tables are created automatically, and 4 sample events are seeded on the first run.
+
+---
+
+## 🌐 Application Routes
+
+### Public
+
+| Method | URL | Description |
+|--------|-----|-------------|
+| GET | `/` | Marketplace homepage |
+| GET | `/book/{id}` | Event details and booking page |
+| POST | `/book/confirm` | Confirm a booking (saves to DB and receipt file) |
+| GET | `/my-tickets` | View purchase history |
+| POST | `/cancel-ticket/{id}` | Cancel a booking |
+
+### Admin
+
+| Method | URL | Description |
+|--------|-----|-------------|
+| GET | `/events` | List all events |
+| GET | `/events/new` | Show create form |
+| POST | `/events/save` | Create or update an event |
+| GET | `/events/edit/{id}` | Show edit form |
+| GET | `/events/delete/{id}` | Delete an event |
+
+---
+
+## 🗄️ Database Schema
+
+**event**
+
+| Column | Type |
+|--------|------|
+| id | BIGINT (PK, auto increment) |
+| event_name | VARCHAR |
+| event_date | VARCHAR |
+| ticket_price | DOUBLE |
+| category | VARCHAR |
+| description | VARCHAR |
+| image_url | VARCHAR |
+
+**ticket_order**
+
+| Column | Type |
+|--------|------|
+| id | BIGINT (PK, auto increment) |
+| customer_name | VARCHAR |
+| quantity | INT |
+| total_price | DOUBLE |
+| event_id | BIGINT (FK → event.id) |
+
+---
+
+## 🔮 Future Improvements
+
+- User authentication and role-based access (admin vs customer)
+- Search and category filtering on the homepage
+- Show event name and total price in "My Tickets"
+- Switch event deletion and booking cancellation to `POST`/`DELETE` requests
+- Payment gateway integration
+- Input validation and error pages
+
+---
+
+## 📄 License
+
+This project is for educational purposes.
